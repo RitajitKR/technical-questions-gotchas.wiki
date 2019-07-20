@@ -1,7 +1,9 @@
 ## Input and Output
 
 - ```printf("%d", scanf(<<anything>>)```  : prints no. of inputs scanned.
+
 -```gets()``` can read a string with spaces but a normal ```scanf()``` with %s can not.
+
 -```%d.*s``` means The precision is not specified in the format string, but as an additional integer value argument preceding the argument that has to be formatted.
 -The ```printf()``` function returns the number of characters successfully printed on the screen.
 -The return type of ```getchar()``` is int to accommodate EOF which indicates failure.
