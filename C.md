@@ -3,7 +3,7 @@
 * The result of a comparison operator is either 0 or 1 based on the comparison result. Since there is no Boolean in C. (**^1**)
 
 ## 💾 Memory Address Management
-### -  String Constants are Read-Only
+- ### String Constants are Read-Only
 ```C
 char array[] = "Hi!"; // array contains a mutable copy 
 strcpy(array, "OK");
@@ -29,7 +29,7 @@ arr1 == arr2;         // false
 &arr1[0] == &arr2[0]; // false
 ```
 
-### -  Buffer Overflow / Underflow
+- ### Buffer Overflow / Underflow
 ```C
 int i = 10, array[10];
 for (; i >= 0; i--) array[i] = i;
@@ -41,7 +41,7 @@ gets(array); // Let's hope the input is shorter than my array! (NEVER use gets)
 fgets(array, 4096, stdin); // Whoops 
 ```
 
-### -  Handling Pointers to Out-of-Scope Automatic Variables
+- ### Handling Pointers to Out-of-Scope Automatic Variables
 ```C
 int *f() {
     int result = 42;
@@ -58,7 +58,7 @@ int *f() {
 ```
 Automatic variables are bound to stack memory only as long as they are in scope. After they go out of scope, the data stored at their memory addresses becomes undefined. Static variables reside in the data segment, which is safe to access even when those variables are not in scope.
 
-### -  `sizeof(type *)` versus `sizeof(type)` 
+- ### `sizeof(type *)` versus `sizeof(type)` 
 ```C
 struct User {
    char name[100];
@@ -77,7 +77,7 @@ typedef struct User user_t;
 user_t *user = (user_t *) malloc(sizeof (user_t));
 ```
 
-### -  Strings Require `strlen(s)+1` Bytes
+- ### Strings Require `strlen(s)+1` Bytes
 
 Every string must have a null byte after the last actual character. To store the string <code>"Hi"</code> it takes 3 bytes: <code>[H] [i] [\0]</code>.
 
@@ -92,7 +92,7 @@ char *strdup(const char *input) {     /* return a copy of 'input' */
 }
 ```
 
-### -  Failing to Initialize Memory
+- ### Failing to Initialize Memory
 ```C
 void myfunct() {
     char array[10];
@@ -102,7 +102,7 @@ void myfunct() {
 ```
 Automatic (stack) variables and heap memory obtained with `malloc` are not initialized to zero by default. The function above results in undefined behavior.
 
-### -  Double-free
+- ### Double-free
 ```C
 char *p = malloc(10);
 free(p);
@@ -111,7 +111,7 @@ free(p);
 ```
 It is an error to free the same heap memory twice.
 
-### -  Dangling Pointers
+- ### Dangling Pointers
 ```C
 char *p = malloc(10);
 strcpy(p, "Hello");
@@ -125,7 +125,7 @@ Accessing freed memory results in undefined behavior. A defensive programming pr
 #define safer_free(p) {free(p); (p) = NULL;}
 ```
 
-### -  Forgetting to Copy `getline` Buffer
+- ### Forgetting to Copy `getline` Buffer
 ```C
 #include <stdio.h>
   
