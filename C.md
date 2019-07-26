@@ -77,6 +77,27 @@ typedef struct User user_t;
 user_t *user = (user_t *) malloc(sizeof (user_t));
 ```
 
+- ### `sizeof(type[])` vs `sizeof(type *)`
+```C
+#define ARRAY_LENGTH(A) (sizeof((A)) / sizeof((A)[0]))
+int fixed_length_array[10]; // ARRAY_LENGTH(fixed_length_array) = 10
+int *dynamic_array = malloc(10); // ARRAY_LENGTH(dynamic_array) = 2 or 1
+```
+If we have a declared array variable like `fixed_length_array`, the `sizeof` operator yields the bytes that array takes up, and dividing this size by the size of the first element yields the number of elements in the array. Unfortunately, the size of a pointer is always the same (8 or 4 bytes), no matter the size or type of the array to which it points. Only compile-time declared array variables (and [C99 variable-length arrays](https://gcc.gnu.org/onlinedocs/gcc/Variable-Length.html)) will expose the true array size through `sizeof`.
+
+- ### `sizeof` and Side-Effects
+
+```C
+int a = 0;
+size_t size = sizeof(a++);
+printf("size: %lu, a: %d", size, a);
+```
+This code prints out the following.
+```C
+size: 4, a: 0
+```
+The expression passed into `sizeof` is not actually evaluated at runtime in most cases, since the type (hence the size) of the expression can be calculated at compile time. Though there are exceptions in the case of [C99 variable-length arrays](http://port70.net/~nsz/c/c11/n1570.html#6.5.3.4p2), since their sizes are determined at runtime.
+
 - ### Strings Require `strlen(s)+1` Bytes
 
 Every string must have a null byte after the last actual character. To store the string <code>"Hi"</code> it takes 3 bytes: <code>[H] [i] [\0]</code>.
@@ -102,14 +123,6 @@ void myfunct() {
 ```
 Automatic (stack) variables and heap memory obtained with `malloc` are not initialized to zero by default. The function above results in undefined behavior.
 
-- ### Double-free
-```C
-char *p = malloc(10);
-free(p);
-//  .. later ...
-free(p); 
-```
-It is an error to free the same heap memory twice.
 
 - ### Dangling Pointers
 ```C
