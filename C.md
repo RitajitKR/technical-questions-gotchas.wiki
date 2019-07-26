@@ -1,4 +1,4 @@
-## 👉 Language Concept
+## 👉 Language Property
 
 * The result of a comparison operator is either 0 or 1 based on the comparison result. Since there is no Boolean in C. (**^1**)
 
@@ -183,3 +183,33 @@ Fun fact: providing "1\n123456789abcdef\n3\n" to the broken version of the progr
 ## 📑 File Handling
 
 * ```fputs()``` and ```fwrite()``` can accept FILE stream stdout and can output the given string but the input string wouldn’t result in formatted (i.e. containing format specifiers) output. ```fprintf()``` can be used for formatted output. That’s why ```fprintf(stdout,"=%d=",a);``` and ```printf("=%d=",a);``` both are equivalent.
+
+## 🎡 Macros
+
+- ### C Preprocessor macros and precedence
+
+Preprocessing is an operation performed **before** the program is actually compiled. It is nothing but text substitution, i.e. copy-and-paste. Consider the following code.
+```C
+#define BADD(x,y) x+y
+char buffer[BADD(5,5)*2];
+```
+
+After preprocessing, the code will look exactly like this.
+```C
+char buffer[5+5*2];
+```
+
+Notice that the buffer takes up 15 bytes instead of 20, since multiplication has higher precedence than addition. To prevent this kind of behavior, make sure to surround all macro variables as well as the entire macro expression with parentheses.
+```C
+#define ADD(x,y) ((x)+(y))
+```
+
+- ### C Preprocessor Macros and Side-Effects
+```C
+#define min(a,b) ((a)<(b) ? (a) : (b))
+int x = 4;
+if (min(x++, 100)) printf("%d is six", x);
+```
+The conditional expression effectively expands to `x++ < 100 ? x++ : 100`, which results in `x` being incremented twice. There is no good way to prevent these kinds of side effects when using Standard C macros. But [GNU C](https://gcc.gnu.org/onlinedocs/gcc/Statement-Exprs.html) provides some workarounds (only works when using GCC).
+
+
