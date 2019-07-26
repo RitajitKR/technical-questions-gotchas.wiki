@@ -3,6 +3,152 @@
 * The result of a comparison operator is either 0 or 1 based on the comparison result. Since there is no Boolean in C. (**^1**)
 
 ## Memory Address Management
+### String Constants are Read-Only
+```C
+char array[] = "Hi!"; // array contains a mutable copy 
+strcpy(array, "OK");
+
+char *ptr = "Can't change me"; // ptr points to some immutable memory
+strcpy(ptr, "Will not work");
+```
+String literals are character arrays stored in the code segment of the program, which is immutable. Two string literals may share the same space in memory. An example follows:
+
+```C
+char *str1 = "Brandon Chong is the best TA";
+char *str2 = "Brandon Chong is the best TA";
+str1 == str2; // true
+```
+The strings pointed to by `str1` and `str2` may actually reside in the same location in memory.
+
+Char arrays, however, contain deep copies of string literals assigned to them, and different arrays represent different memory locations. These following char arrays do not reside in the same place in memory.
+
+```C
+char arr1[] = "Brandon Chong didn't write this";
+char arr2[] = "Brandon Chong didn't write this";
+arr1 == arr2;         // false
+&arr1[0] == &arr2[0]; // false
+```
+
+### Buffer Overflow / Underflow
+```C
+int i = 10, array[10];
+for (; i >= 0; i--) array[i] = i;
+```
+C does not perform bounds-checking on array accesses. The above example writes into `array[10]` which is outside the array bounds. This can corrupt other variables on the stack as well as the very implementation of the call stack, exposing your program to attacks from hackers. In practice, these overflows often result from using unsafe library calls or putting the wrong size limit on a safer library call.
+
+```C
+gets(array); // Let's hope the input is shorter than my array! (NEVER use gets)
+fgets(array, 4096, stdin); // Whoops 
+```
+
+### Handling Pointers to Out-of-Scope Automatic Variables
+```C
+int *f() {
+    int result = 42;
+    static int imok;
+    int *p;
+    {
+      int x = result;
+      p = &x;
+    }
+    //imok = *p;      // Not OK: x has already gone out of scope
+    //return &result; // Not OK: result will go out of scope after the function returns 
+    return &imok;     // OK - static variables are not on the stack
+}
+```
+Automatic variables are bound to stack memory only as long as they are in scope. After they go out of scope, the data stored at their memory addresses becomes undefined. Static variables reside in the data segment, which is safe to access even when those variables are not in scope.
+
+### `sizeof(type *)` versus `sizeof(type)` 
+```C
+struct User {
+   char name[100];
+};
+typedef struct User user_t;
+
+user_t *user = (user_t *) malloc(sizeof (user_t *));
+```
+In the above example, we needed to allocate enough bytes for the struct. Instead, we allocated enough bytes to hold a pointer. Writing to the user pointer might corrupt the heap. The correct code is shown below.
+```C
+struct User {
+   char name[100];
+};
+typedef struct User user_t;
+
+user_t *user = (user_t *) malloc(sizeof (user_t));
+```
+
+### Strings Require `strlen(s)+1` Bytes
+
+Every string must have a null byte after the last actual character. To store the string <code>"Hi"</code> it takes 3 bytes: <code>[H] [i] [\0]</code>.
+
+```C
+char *strdup(const char *input) {     /* return a copy of 'input' */
+    char *copy;
+    copy = malloc(sizeof (char *));   /* nope! this allocates space for a pointer, not a string */
+    copy = malloc(strlen(input));     /* Almost...but what about the null terminator? */
+    copy = malloc(strlen(input) + 1); /* That's right. */
+    strcpy(copy, input);              /* strcpy will provide the null terminator */
+    return copy;
+}
+```
+
+### Failing to Initialize Memory
+```C
+void myfunct() {
+    char array[10];
+    char *p = malloc(10);
+    printf("%s %s\n", array, p);
+}
+```
+Automatic (stack) variables and heap memory obtained with `malloc` are not initialized to zero by default. The function above results in undefined behavior.
+
+### Double-free
+```C
+char *p = malloc(10);
+free(p);
+//  .. later ...
+free(p); 
+```
+It is an error to free the same heap memory twice.
+
+### Dangling Pointers
+```C
+char *p = malloc(10);
+strcpy(p, "Hello");
+free(p);
+//  .. later ...
+strcpy(p,"World"); 
+```
+Accessing freed memory results in undefined behavior. A defensive programming practice is to set pointers to NULL as soon as the memory is freed, since there is no other way to reliably check if a pointer points to a valid address. The following macro accomplishes this.
+
+```C
+#define safer_free(p) {free(p); (p) = NULL;}
+```
+
+### Forgetting to Copy `getline` Buffer
+```C
+#include <stdio.h>
+  
+int main(void){
+  char *line = NULL;
+  size_t linecap = 0;
+  char *strings[3];
+
+  // assume stdin contains "1\n2\n\3\n"
+  for (size_t i = 0; i < 3; ++i)
+    strings[i] = getline(&line, &linecap, stdin) >= 0 ? line : "";
+
+  // this prints out "3\n3\n\3" instead of "3\n\2\n1\n"
+  for (size_t i = 3; i--;) // i=2,1,0
+    printf("%s", strings[i]);
+}
+```
+Since `getline` reuses a buffer, all pointers in the `strings` array are actually pointing to the same memory. We can fix this by setting the assignment of `strings[i]` to a deep copy of the buffer.
+```C
+   strings[i] = getline(&line, &linecap, stdin) >= 0 ? strdup(line) : "";
+```
+Fun fact: providing "1\n123456789abcdef\n3\n" to the broken version of the program might cause it to print out "3\n3\n1\n" instead of "3\n3\n3\n". Now why might that be? 
+*Hint: use Valgrind*
 
 ## Input and Output
 
@@ -11,6 +157,7 @@
 * ```%d.*s``` means The precision is not specified in the format string, but as an additional integer value argument preceding the argument that has to be formatted.
 * The ```printf()``` function returns the number of characters successfully printed on the screen.
 * The return type of ```getchar()``` is ```int``` to accommodate EOF which indicates failure.
+
 
 ## Loops
 
