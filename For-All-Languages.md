@@ -5,7 +5,7 @@
 - ### Fall Through in switch case
 Use e ```break``` after every ```case``` in a `switch case` to avoid execution continuing beyond the matched case, ie, *fall through*.
 
-- ###Extra Semicolons
+- ### Extra Semicolons
 
 Semicolons after `for` and `while` statements will cause them to be interpreted as "empty loops".
 
