@@ -1,8 +1,8 @@
-## Language Concept
+## 👉 Language Concept
 
 * The result of a comparison operator is either 0 or 1 based on the comparison result. Since there is no Boolean in C. (**^1**)
 
-## Memory Address Management
+## 💾 Memory Address Management
 ### String Constants are Read-Only
 ```C
 char array[] = "Hi!"; // array contains a mutable copy 
@@ -150,7 +150,7 @@ Since `getline` reuses a buffer, all pointers in the `strings` array are actuall
 Fun fact: providing "1\n123456789abcdef\n3\n" to the broken version of the program might cause it to print out "3\n3\n1\n" instead of "3\n3\n3\n". Now why might that be? 
 *Hint: use Valgrind*
 
-## Input and Output
+## 💻 Input and Output
 
 * ```printf("%d", scanf(<<anything>>)```  : prints no. of inputs scanned.
 * ```gets()``` can read a string with spaces but a normal ```scanf()``` with %s can not.
@@ -159,14 +159,14 @@ Fun fact: providing "1\n123456789abcdef\n3\n" to the broken version of the progr
 * The return type of ```getchar()``` is ```int``` to accommodate EOF which indicates failure.
 
 
-## Loops
+## 🔄 Loops
 
 * In loop conditions, if condition is not boolean, an integer is always considered as true. Eg: ```int i=0; for(;i;++i){}``` run infinitely. (Ref. **^1**)
 
-## Functions
+## 🏭 Functions
 
 * If a function name is used without parentheses, the reference to the function name simply generates a pointer to the function, which is then discarded.
 
-## File Handling
+## 📑 File Handling
 
 * ```fputs()``` and ```fwrite()``` can accept FILE stream stdout and can output the given string but the input string wouldn’t result in formatted (i.e. containing format specifiers) output. ```fprintf()``` can be used for formatted output. That’s why ```fprintf(stdout,"=%d=",a);``` and ```printf("=%d=",a);``` both are equivalent.
