@@ -1,7 +1,7 @@
-## Operators and Operations
+## 🔨 Operators and Operations
 - ``` int a=5, b=10; a=(a+b) – (b=a); ``` : Swaps a and b in one line.
 
-## Logic and Flow
+## ➿ Logic and Flow
 - ### Fall Through in switch case
 Use e ```break``` after every ```case``` in a `switch case` to avoid execution continuing beyond the matched case, ie, *fall through*.
 
